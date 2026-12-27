@@ -26,13 +26,13 @@
  * SQL Assistance by Nemesis Dev Jinnai
  * Modified for Azerothcore
  *
- * Tofu Worldview fork (2026-11-18): the per-race learn blocks are replaced by TofuRacials::DoSwap, which stores the
+ * Tofu Worldview fork: the per-race learn blocks are replaced by TofuRacials::DoSwap, which stores the
  * choice and learns the racial variants for the character's class from SkillLineAbility (see TofuRacials.cpp).
- * Tofu Worldview fork (2026-12-20): the greeting offers two swaps, racial traits (cultural background) and base
+ * The greeting offers two swaps, racial traits (cultural background) and base
  * attributes (physical training, TofuRacials::DoStatSwap; shown only with core patch 0009's Tofu.Players.LevelStatsHook
  * = 1); a racial commit re-opens the race's page instead of closing, and a base attribute commit returns to the base
  * attribute list.
- * Tofu Worldview fork (2026-12-20): the greeting also offers the path advisor (TofuPathAdvisor.cpp) for level 80 PvE
+ * The greeting also offers the path advisor (TofuPathAdvisor.cpp) for level 80 PvE
  * and PvP; options sent with TofuPathAdvisor::GOSSIP_SENDER_ADVISOR go to TofuPathAdvisor::HandleSelect.
  *
  * Gossip actions: 12 greeting; 11 racial race list; 1 to 10 racial race pages, with their commits 112, 212, 31, 41,

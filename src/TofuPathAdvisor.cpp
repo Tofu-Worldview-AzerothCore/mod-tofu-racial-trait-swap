@@ -70,7 +70,7 @@ namespace
     };
 
     // Item budget cost of one point (warcraft.wiki.gg, Stat budget: primary stats 1, Stamina 2/3, Attack Power 1/2,
-    // bonus armor 1/14 as of 3.2). Spell Power is not on that page and counts as 1 (Chris, 2026-12-20).
+    // bonus armor 1/14 as of 3.2). Spell Power is not on that page and counts as 1.
     constexpr float STAT_WEIGHTS[MAX_MEASURED_STATS] = { 1.0f, 1.0f, 2.0f / 3.0f, 1.0f, 1.0f, 1.0f / 14.0f, 0.5f, 1.0f };
 
     char const* const COLOR_GOOD = "|cff006400";
@@ -621,7 +621,7 @@ namespace
     constexpr uint32 BISS_TEXT_BEYOND = 900096;
     constexpr uint8 BISS_MAX_LEVEL = 19;
 
-    // mod-challenge-modes player settings that make a challenge character (claude/modules/mod-challenge-modes.md):
+    // mod-challenge-modes player settings that make a challenge character:
     // Hardcore 0, Self Crafted 2, Green Quality 3, Quest Only 6, One Rate 9. Retired modes are off by conf.
     constexpr uint32 BISS_CHALLENGE_INDEXES[] = { 0, 2, 3, 6, 9 };
 

@@ -94,7 +94,7 @@ namespace
     }
 
     // Every racial spell and the race whose racial line it is on. Built once, on first use (after the DBC stores and
-    // the skilllineability_dbc rows are loaded at startup). No spell is on two racial lines (checked 2026-11-18).
+    // the skilllineability_dbc rows are loaded at startup). No spell is on two racial lines.
     std::unordered_map<uint32, uint8> const& RacialSpellRaces()
     {
         static std::unordered_map<uint32, uint8> const racialSpells = []()

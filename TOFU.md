@@ -1,6 +1,6 @@
 # Tofu Worldview fork
 
-Fork of azerothcore/mod-racial-trait-swap for the Tofu Worldview server (mod-playerbots fork of AzerothCore, 3.3.5a). Server docs: project doc `claude/modules/mod-racial-trait-swap.md`.
+Fork of azerothcore/mod-racial-trait-swap for the Tofu Worldview server (mod-playerbots fork of AzerothCore, 3.3.5a).
 
 ## What changed from upstream
 
@@ -23,6 +23,6 @@ Fork of azerothcore/mod-racial-trait-swap for the Tofu Worldview server (mod-pla
 
 ## Requirements
 
-- Deploy this repo under the upstream folder name `mod-racial-trait-swap` (in `WoW Projects\modules` and `C:\azerothcore\modules`): the script loader function is the upstream `Addmod_racial_trait_swapScripts`, and the core derives the loader it calls from the folder name. The dev clone's own folder name (`wow-tofuworld-racial-trait-swap`) does not matter.
+- Deploy this repo under the upstream folder name `mod-racial-trait-swap`: the script loader function is the upstream `Addmod_racial_trait_swapScripts`, and the core derives the loader it calls from the folder name. The dev clone's own folder name (`wow-tofuworld-racial-trait-swap`) does not matter.
 - Conf: copy `conf/RacialTraitSwap.conf.dist` to `configs/modules/RacialTraitSwap.conf` (keys unchanged from upstream).
 - NPC 98888 (Swirl) is created by `data/sql/db-world/base/world.RTS.sql` but not spawned; spawn it with `.npc add 98888`. Add 98888 to `Creatures.CustomIDs` in worldserver.conf to silence the gossip validation message.
