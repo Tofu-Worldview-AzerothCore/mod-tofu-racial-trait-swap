@@ -10,7 +10,7 @@ Fork of [mod-racial-trait-swap](https://github.com/azerothcore/mod-racial-trait-
 
 ## Install
 
-Clone into `modules/` of your AzerothCore source, re-run CMake, and rebuild. Copy `conf/RacialTraitSwap.conf.dist` to `RacialTraitSwap.conf`. Spawn Swirl with `.npc add 98888`.
+Clone into your AzerothCore source: `git clone https://github.com/Tofu-Worldview-AzerothCore/mod-tofu-racial-trait-swap modules/mod-racial-trait-swap`, re-run CMake, and rebuild. Copy `conf/RacialTraitSwap.conf.dist` to `RacialTraitSwap.conf`. Spawn Swirl with `.npc add 98888`.
 
 Requires Tofu Worldview core patch 0009 to compile and the Tofu client patch for the custom spells. The stat swap needs `Tofu.Players.LevelStatsHook = 1`.
 
