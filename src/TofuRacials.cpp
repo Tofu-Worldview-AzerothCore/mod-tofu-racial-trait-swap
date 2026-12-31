@@ -17,6 +17,9 @@
  * - Custom spells: Arcane Torrent for druids (900001) energizes by form; Command (900002) puts a 5% damage aura
  *   (900003) on a Water Elemental, Shadowfiend, or Treant summoned by its owner. The permanent Water Elemental (Glyph of
  *   Eternal Water) is a Pet, and Pet::AddToWorld fires OnPetAddToWorld, not OnCreatureAddWorld, so both hooks are used.
+ * - Three racials the core ties to the character's own race, or gives no effect, follow the racial instead: Wisp Spirit
+ *   (20585), Command for shamans (65222, Feral Spirit wolves), and Command for warriors, paladins, and rogues (21563,
+ *   the 5% damage aura on any pet or guardian of theirs).
  * - Base attributes, a separate choice: a stat swap stores the chosen race in acore_characters.tofu_stat_swap (no row
  *   means the character's own race). The core builds base stats as class base plus the race's player_race_stats
  *   modifier; through core patch 0009's OnPlayerLevelStats hook (Tofu.Players.LevelStatsHook = 1) the module replaces
@@ -61,11 +64,17 @@ namespace
     constexpr uint32 SPELL_VISUAL_LEVEL_UP = 47292;
     constexpr uint32 SPELL_TOFU_COMMAND = 900002;
     constexpr uint32 SPELL_TOFU_COMMAND_BUFF = 900003;
+    constexpr uint32 SPELL_COMMAND_PETLESS = 21563;      // warrior, paladin, rogue
+    constexpr uint32 SPELL_COMMAND_SHAMAN = 65222;
+    constexpr uint32 SPELL_COMMAND_SHAMAN_BUFF = 65223;
+    constexpr uint32 SPELL_WISP_SPIRIT = 20585;
+    constexpr uint32 SPELL_WISP_FORM = 20584;
 
     constexpr uint32 TOFU_NPC_WATER_ELEMENTAL = 510;
     constexpr uint32 TOFU_NPC_WATER_ELEMENTAL_GLYPHED = 37994;
     constexpr uint32 TOFU_NPC_SHADOWFIEND = 19668;
     constexpr uint32 TOFU_NPC_TREANT = 1964;
+    constexpr uint32 TOFU_NPC_FERAL_SPIRIT = 29264;
 
     // Racial skill line of each playable race (SkillLine.dbc category 9).
     uint32 RacialSkillLine(uint8 race)
@@ -367,13 +376,27 @@ namespace
         }
     }
 
-    // Gives a Command summon the 5% damage aura when its owner knows Command (900002), and takes it away when not.
+    // Gives a summon the damage aura of its owner's Command racial, and takes it away when the owner does not know it.
     void UpdateCommandBuff(Player* owner, Creature* summon)
     {
-        if (!owner || !IsCommandSummon(summon->GetEntry()))
+        if (!owner)
             return;
 
-        if (!owner->HasSpell(SPELL_TOFU_COMMAND))
+        // The core casts it by the owner's race when it sets up the wolf.
+        if (summon->GetEntry() == TOFU_NPC_FERAL_SPIRIT)
+        {
+            if (!owner->HasSpell(SPELL_COMMAND_SHAMAN))
+                summon->RemoveAurasDueToSpell(SPELL_COMMAND_SHAMAN_BUFF);
+            else if (!summon->HasAura(SPELL_COMMAND_SHAMAN_BUFF))
+                summon->CastSpell(summon, SPELL_COMMAND_SHAMAN_BUFF, true, nullptr, nullptr, owner->GetGUID());
+            return;
+        }
+
+        bool const petless = summon->HasUnitTypeMask(UNIT_MASK_GUARDIAN | UNIT_MASK_PET) && owner->HasSpell(SPELL_COMMAND_PETLESS);
+        if (!IsCommandSummon(summon->GetEntry()) && !petless)
+            return;
+
+        if (!petless && !owner->HasSpell(SPELL_TOFU_COMMAND))
             summon->RemoveAurasDueToSpell(SPELL_TOFU_COMMAND_BUFF);
         else if (!summon->HasAura(SPELL_TOFU_COMMAND_BUFF))
             owner->AddAura(SPELL_TOFU_COMMAND_BUFF, summon);
@@ -540,8 +563,18 @@ public:
         PLAYERHOOK_ON_LOGOUT,
         PLAYERHOOK_ON_DELETE_FROM_DB,
         PLAYERHOOK_CAN_LEARN_SPELL,
-        PLAYERHOOK_ON_LEVEL_STATS
+        PLAYERHOOK_ON_LEVEL_STATS,
+        PLAYERHOOK_ON_PLAYER_RELEASED_GHOST
     }) { }
+
+    // Wisp Spirit: the core gives the wisp by race alone.
+    void OnPlayerReleasedGhost(Player* player) override
+    {
+        if (!player->HasSpell(SPELL_WISP_SPIRIT))
+            player->RemoveAurasDueToSpell(SPELL_WISP_FORM);
+        else if (!player->HasAura(SPELL_WISP_FORM))
+            player->CastSpell(player, SPELL_WISP_FORM, true);
+    }
 
     void OnPlayerLogin(Player* player) override
     {
@@ -592,8 +625,8 @@ public:
     }
 };
 
-// Command (900002) for mage, priest, and druid: their summons get a 5% damage done aura (900003). Guardians (the temporary
-// Water Elemental, Shadowfiend, and Treants) come through here; pets come through TofuCommandPetScript.
+// Command: the summons get the damage aura of their owner's Command racial (UpdateCommandBuff). Guardians (the temporary
+// Water Elemental, Shadowfiend, Treants, and Feral Spirit wolves) come through here; pets come through TofuCommandPetScript.
 class TofuCommandSummonScript : public AllCreatureScript
 {
 public:
@@ -601,7 +634,7 @@ public:
 
     void OnCreatureAddWorld(Creature* creature) override
     {
-        if (IsCommandSummon(creature->GetEntry()))
+        if (IsCommandSummon(creature->GetEntry()) || creature->HasUnitTypeMask(UNIT_MASK_GUARDIAN | UNIT_MASK_PET))
             UpdateCommandBuff(creature->GetCharmerOrOwnerPlayerOrPlayerItself(), creature);
     }
 };
